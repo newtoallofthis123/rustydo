@@ -17,6 +17,7 @@ fn main() {
         println!("show - Display all todos");
         println!("mark - Mark a todo as completed");
         println!("del - Delete a todo");
+        println!("edit - Edit a todo");
         println!("exit - Exit");
         println!("^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
         std::io::stdin().read_line(&mut choice).unwrap();
@@ -43,6 +44,20 @@ fn main() {
                 let id: i32 = id.trim().parse().unwrap();
                 db.delete(id);
             },
+            "edit" => {
+                println!("Enter the id of the todo to edit:");
+                let mut id = String::new();
+                std::io::stdin().read_line(&mut id).unwrap();
+                let id_int: i32 = id.trim().parse().unwrap();
+                
+                println!("Enter the new text of the todo:");
+                let mut new_todo = String::new();
+                std::io::stdin().read_line(&mut new_todo).unwrap();
+                let todo_text = new_todo.trim();
+
+                db.edit_todo(id_int, todo_text);
+
+            }
             "exit" => {
                 println!("Thank you for using Rusty Do!");
                 break;

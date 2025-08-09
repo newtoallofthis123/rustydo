@@ -1,4 +1,4 @@
-use sqlite::Connection;
+use sqlite::Connection; // Added State import
 
 use crate::todo;
 
@@ -90,6 +90,31 @@ impl Db<'_> {
             ).as_str()
         ).unwrap();
     }
+
+    pub fn edit_todo(&self, id: i32, todo_text: &str){
+        self.connection.execute(
+            format!(
+                "
+                UPDATE todo SET title = '{}' WHERE id = {};
+                ",
+                todo_text,
+                id
+            ).as_str()
+        ).unwrap();
+    }
+
+    // NEW: Added method to count rows
+    // pub fn count_rows(&self) -> i64{
+    //     let query = "SELECT COUNT(*) FROM todo";
+    //     let mut statement = self.connection.prepare(query).unwrap();
+
+    //     statement.next().unwrap();
+
+    //     let count = statement.read::<i64, _>(0).unwrap();
+
+    //     return count;
+    // }
+
 }
 
 pub fn display_title(){
