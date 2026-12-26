@@ -69,6 +69,16 @@ impl Db<'_> {
         println!("=============================================================");
     }
 
+    pub fn edit_todo(&self, id: i64, title: &str) -> sqlite::Result<bool> {
+        let mut statement = self
+            .connection
+            .prepare("UPDATE todo SET title = ? WHERE id = ?")?;
+        statement.bind((1, title))?;
+        statement.bind((2, id))?;
+        statement.next()?;
+        Ok(self.connection.change_count() > 0)
+    }
+
     pub fn delete(&self, id: i32){
         self.connection.execute(
             format!(
@@ -101,4 +111,32 @@ pub fn display_title(){
 |_| \\_\\\\___/|____/ |_|   |_|   |____/ \\___/
    
     ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn editing_changes_only_the_selected_title() -> sqlite::Result<()> {
+        let connection = Connection::open(":memory:")?;
+        let db = Db {
+            connection: &connection,
+        };
+        db.db_init();
+        connection.execute("INSERT INTO todo VALUES (1, 'First', 1), (2, 'Second', 0)")?;
+
+        assert!(db.edit_todo(1, "Sam's groceries")?);
+        assert!(!db.edit_todo(3, "Missing")?);
+
+        let mut rows = connection.prepare("SELECT title, completed FROM todo ORDER BY id")?;
+        assert_eq!(rows.next()?, sqlite::State::Row);
+        assert_eq!(rows.read::<String, _>(0)?, "Sam's groceries");
+        assert_eq!(rows.read::<i64, _>(1)?, 1);
+        assert_eq!(rows.next()?, sqlite::State::Row);
+        assert_eq!(rows.read::<String, _>(0)?, "Second");
+        assert_eq!(rows.read::<i64, _>(1)?, 0);
+        assert_eq!(rows.next()?, sqlite::State::Done);
+        Ok(())
+    }
 }
